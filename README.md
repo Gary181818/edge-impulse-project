@@ -1,4 +1,4 @@
-# 📌 Edge Impulse Automated Workflow System  
+# Edge Impulse Automated Workflow System  
 
 This project implements a **fully automated Edge Impulse data-processing and model-training pipeline**, using Linux shell scripts and the Edge Impulse CLI. The system enables:
 
@@ -21,6 +21,14 @@ This is a purely software-based automation pipeline.
 5. Run inference tests through CLI scripts  
 6. Provide a structured GitHub project for team collaboration  
 7. Enable future integration with hardware devices if needed  
+
+---
+
+## 🏁 Quick Start
+Follow these steps to set up and run the automated Edge Impulse workflow.
+### Install Dependencies & Sign up Edge Impulse Account 
+
+### 
 
 ---
 
@@ -49,8 +57,6 @@ edge-impulse-automation/
 ├── .gitignore
 ├── LICENSE
 └── README.md
-
-
 ```
 ## ⚙️ Environment Requirements
 - Ubuntu / Debian / WSL / macOS
@@ -64,16 +70,39 @@ edge-impulse-automation/
 ### Member A - Dataset & Upload Pipeline (上傳資料)
 member: 吳彥澂
 
+Responsibilities:
+- Organize the dataset folder structure
+- write `upload_data.sh` 
+- Implement automatic label detection and category mapping
+- Verify upload success using EI CLI API calls
+- Maintain labels.txt
+
+Deliverables:
+- Stable upload script
+- Dataset documentation (docs/setup.md)
+- Data validation process
 
 ### Member B – Training Automation (edge impulse cli 訓練)
 member: 陳柏安
 
+Responsibilities:
+- Implement `train_model.sh`
+- Use Edge Impulse REST/CLI to trigger training
+- Handle asynchronous training status polling
+- Log training results
+- Support retraining with new datasets
+
+
+
+
 ### Member C – Model Download & Packaging 模型下載
-member: 龔暐哲
+member: 龔暐哲 
 
 ### Member D – Inference System & Evaluation 本地推論
 member: 林佳勳
 
 
 ### Member E – Documentation & Project Integration
-member: 林國佑
+member: 林國祐、陳柏安
+
+
