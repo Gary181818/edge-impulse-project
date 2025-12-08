@@ -113,15 +113,36 @@ Responsibilities:
 
 
 ### Member C – Model Download & Packaging 模型下載
+
+Responsibilities:
+- Download trained models from Edge Impulse platform
+- Package models into required formats for deployment
+- Maintain version control of model files
+- Document the model download and packaging process
+
 member: 龔暐哲 
 
 ### Member D – Inference System & Evaluation 本地推論
+
+Responsibilities:
+- Develop and maintain local inference scripts
+- Integrate downloaded models into the inference system
+- Evaluate model performance on test data
+- Benchmark inference speed and accuracy
+- Report and document evaluation results
+
 member: 林佳勳
 
 
 ### Member E – Documentation & Project Integration
+
 Responsibilities:
-- write document
+- Write and maintain project documentation (README, setup, usage, etc.)
+- Integrate contributions from all team members
+- Ensure documentation is up-to-date and clear
+- Coordinate project deliverables and deadlines
+
+member: 林國祐、陳柏安
 
 member: 林國祐、陳柏安
 
