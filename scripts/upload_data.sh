@@ -35,7 +35,7 @@ for LABEL_DIR in "$DATA_DIR"/*; do
             # echo "photo source: $photo"
             if [ -f "$photo" ]; then
                 # upload logic
-                echo "Uploading $count: $LABEL_NAME/$photo"
+                echo -ne "Uploading $count: $LABEL_NAME/$photo\r"
                 count=$((count - 1))
 
                 edge-impulse-uploader \
