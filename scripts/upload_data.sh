@@ -40,8 +40,8 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 echo -ne "Uploading $count: $LABEL_NAME/$photo\r"
                 count=$((count - 1))
 
+                chmod +r "$photo"
                 edge-impulse-uploader \
-                    --api-key "$EI_API_KEY" \
                     --category split \
                     --label "$LABEL_NAME" \
                     "$photo"
