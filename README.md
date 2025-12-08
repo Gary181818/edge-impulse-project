@@ -28,7 +28,24 @@ This is a purely software-based automation pipeline.
 Follow these steps to set up and run the automated Edge Impulse workflow.
 ### Install Dependencies & Sign up Edge Impulse Account 
 
-### 
+### Install needed packages
+
+#### Upgrade system 
+```
+# update package list
+sudo apt upgrade
+
+# update intstalled package
+sudo apt upgrade -y
+
+# install basic development tools
+sudo apt install -y build-essential curl wget git unzip
+```
+
+#### Nodejs 
+
+#### 
+
 
 ---
 

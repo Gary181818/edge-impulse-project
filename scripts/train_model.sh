@@ -15,4 +15,3 @@ echo "=============================="
 # trigger model training
 echo "Triggering training pipline..."
 
-
