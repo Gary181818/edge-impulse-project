@@ -6,7 +6,7 @@ if ! command -v edge-impulse-uploader &> /dev/null; then
     exit 1
 fi
 
-DATA_DIR="data"
+DATA_DIR="../data"
 
 if [ ! -d "$DATA_DIR" ]; then
     echo "not found directory: $DATA_DIR"
