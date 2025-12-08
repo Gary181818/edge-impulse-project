@@ -2,12 +2,14 @@
 # source "$(dirname "$0")/config.env
 
 if ! command -v edge-impulse-uploader &> /dev/null; then
-    echo "not fund edge-impulse-uploader, please install CLI"
+    echo "not found edge-impulse-uploader, please install CLI"
     exit 1
 fi
 
+DATA_DIR="data"
+
 if [ ! -d "$DATA_DIR" ]; then
-    echo "not fund directory: $DATA_DIR"
+    echo "not found directory: $DATA_DIR"
     exit 1
 fi
 
