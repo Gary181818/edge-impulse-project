@@ -37,11 +37,12 @@ for LABEL_DIR in "$DATA_DIR"/*; do
             # echo "photo source: $photo"
             if [ -f "$photo" ]; then
                 # upload logic
-                echo -ne "Uploading $count: $LABEL_NAME/$photo\r"
+                echo "Uploading $count: $LABEL_NAME/$photo"
                 count=$((count - 1))
 
                 chmod +r "$photo"
                 edge-impulse-uploader \
+                    --silent \
                     --category split \
                     --label "$LABEL_NAME" \
                     "$photo"
