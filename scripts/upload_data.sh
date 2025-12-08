@@ -14,7 +14,7 @@ fi
 echo "Directory Scanning..."
 echo "------------------------------------"
 
-count =0
+count=0
 for LABEL_DIR in "$DATA_DIR"/*; do
     if [ -d "$LABEL_DIR" ]; then
         for photo in "$LABEL_DIR"/*; do
@@ -27,20 +27,23 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
     if [ -d "$LABEL_DIR" ]; then
         LABEL_NAME=$(basename "$LABEL_DIR")
-    fi
     
-    for photo in "$LABEL_DIR"/*; do
+        for photo in "$LABEL_DIR"/*; do
 
-        # echo "upload label: $LABEL_NAME"
-        # echo "dir source: $LABEL_DIR"
-        # echo "photo source: $photo"
-        echo "Uploading $count: $LABEL_NAME/$photo/r"
-        count=$((count - 1))
+            # echo "upload label: $LABEL_NAME"
+            # echo "dir source: $LABEL_DIR"
+            # echo "photo source: $photo"
+            if [ -f "$photo" ]; then
+                # upload logic
+                echo "Uploading $count: $LABEL_NAME/$photo"
+                count=$((count - 1))
 
-        edge-impulse-uploader \
-            --api-key $EI_API_KEY \
-            --category split \
-            --label "$LABEL_NAME" \
-            "data/$LABEL_NAME/$photo"
-    done
+                edge-impulse-uploader \
+                    --api-key "$EI_API_KEY" \
+                    --category split \
+                    --label "$LABEL_NAME" \
+                    "$photo"
+            fi
+        done
+    fi
 done
