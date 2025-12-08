@@ -27,6 +27,7 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
     if [ -d "$LABEL_DIR" ]; then
         LABEL_NAME=$(basename "$LABEL_DIR")
+    fi
     
     for photo in "$LABEL_DIR"/*; do
 
@@ -41,3 +42,5 @@ for LABEL_DIR in "$DATA_DIR"/*; do
             --category split \
             --label "$LABEL_NAME" \
             "data/$LABEL_NAME/$photo"
+    done
+done
