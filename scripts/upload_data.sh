@@ -15,17 +15,18 @@ echo "Directory Scanning..."
 echo "------------------------------------"
 
 for LABEL_DIR in "$DATA_DIR"/*; do
-    if[ -d "$LABEL_DIR" ]; then
+
+    if [ -d "$LABEL_DIR" ]; then
         LABEL_NAME=$(basename "$LABEL_DIR")
+    
+    for photo in "$LABEL_DIR"/*; do
 
         echo "upload label: $LABEL_NAME"
         echo "dir source: $LABEL_DIR"
+        echo "photo source: $photo"
 
         edge-impulse-uploader \
-            --directory "$LABEL_DIR" \
+            --api-key $EI_API_KEY \
             --category split \
-            --label "$LABEL_NAME"
-
-        if []
-
-
+            --label "$LABEL_NAME" \
+            "data/$LABEL_NAME/$photo"
