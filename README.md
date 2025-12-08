@@ -120,6 +120,8 @@ member: 林佳勳
 
 
 ### Member E – Documentation & Project Integration
+Responsibilities:
+- write document
 member: 林國祐、陳柏安
 
 
