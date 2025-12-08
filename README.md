@@ -144,6 +144,3 @@ Responsibilities:
 
 member: 林國祐、陳柏安
 
-member: 林國祐、陳柏安
-
-
