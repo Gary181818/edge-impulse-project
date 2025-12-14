@@ -6,6 +6,12 @@ if ! command -v edge-impulse-uploader &> /dev/null; then
     exit 1
 fi
 
+if ! command -v jq &> /dev/null; then
+    echo "jq not found, installing..."
+    sudo apt-get update
+    sudo apt-get install -y jq
+fi
+
 DATA_DIR="../data"
 
 if [ ! -d "$DATA_DIR" ]; then
@@ -45,6 +51,57 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                     --category split \
                     --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
+                
+                sample_id=$(edge-impulse-uploader --last-uploaded-sample-id)
+
+                curl --silent --request POST \
+                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
+                    --header 'Content-Type: application/json' \
+                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+                    --data ' 
+                    {
+                        "neuralNetwork": "yolov5"
+                    }'
+                
+                bounding_boxes_response=$(curl --silent --request POST \
+                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
+                    --header 'Content-Type: application/json' \
+                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+                    --data ' 
+                    {
+                        "neuralNetwork": "yolov5"
+                    }')
+                
+                echo "Bounding boxes response: $bounding_boxes_response"
+                bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
+                bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
+                bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
+                bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+
+                if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
+                    echo "Failed to get bounding box coordinates for sample ID: $sample_id"
+                    continue
+                fi
+
+                curl --request POST \
+                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/bounding-boxes \
+                    --header 'Content-Type: application/json' \
+                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+                    --data '
+                    {
+                    "boundingBoxes": [
+                        {
+                            "label": "'${LABEL_NAME}'",
+                            "x": ${bounding_box_x},
+                            "y": ${bounding_box_y},
+                            "width": ${bounding_box_width},
+                            "height": ${bounding_box_height}
+                        }
+                    ]}'
+
+            else
+                echo "Skipping non-file: $photo"
+
             fi
         done
     fi
