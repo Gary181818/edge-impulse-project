@@ -31,6 +31,10 @@ for LABEL_DIR in "$DATA_DIR"/*; do
     fi
 done
 
+curl --request POST \
+  --url https://studio.edgeimpulse.com/v1/api/{projectId}/raw-data/delete-all \
+  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef'
+
 for LABEL_DIR in "$DATA_DIR"/*; do
 
     if [ -d "$LABEL_DIR" ]; then
@@ -55,7 +59,7 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 sample_id=$(curl --silent --request GET \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/last-uploaded \
                     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.id')
-                    
+
                 if [ -z "$sample_id" ]; then
                     echo "Error: Could not retrieve last uploaded sample ID. Skipping $photo."
                     continue
