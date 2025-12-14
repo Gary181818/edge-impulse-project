@@ -52,7 +52,10 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                     --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
                 
-                sample_id=$(edge-impulse-uploader --last-uploaded-sample-id 2>/dev/null)
+                sample_id=$(curl --silent --request GET \
+                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/last-uploaded \
+                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.id')
+                    
                 if [ -z "$sample_id" ]; then
                     echo "Error: Could not retrieve last uploaded sample ID. Skipping $photo."
                     continue
