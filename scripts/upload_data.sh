@@ -29,14 +29,13 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
     if [ -d "$LABEL_DIR" ]; then
         LABEL_NAME=$(basename "$LABEL_DIR")
-    
+
+        directory_count=0    
         for photo in "$LABEL_DIR"/*; do
 
-            # echo "upload label: $LABEL_NAME"
-            # echo "dir source: $LABEL_DIR"
-            # echo "photo source: $photo"
             if [ -f "$photo" ]; then
                 # upload logic
+                directory_count=$((directory_count + 1))
                 echo "Uploading $count: $LABEL_NAME/$photo"
                 count=$((count - 1))
 
@@ -44,7 +43,7 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 edge-impulse-uploader \
                     --silent \
                     --category split \
-                    --label "$LABEL_NAME" \
+                    --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
             fi
         done
