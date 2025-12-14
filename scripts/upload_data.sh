@@ -31,24 +31,29 @@ for LABEL_DIR in "$DATA_DIR"/*; do
     fi
 done
 
+# delete all existing sample in the project
 curl --request POST \
   --url https://studio.edgeimpulse.com/v1/api/{projectId}/raw-data/delete-all \
   --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef'
 
+# for every label directory
 for LABEL_DIR in "$DATA_DIR"/*; do
 
+    # if is a directory
     if [ -d "$LABEL_DIR" ]; then
         LABEL_NAME=$(basename "$LABEL_DIR")
 
+        # for every photo in the label directory
         directory_count=0    
         for photo in "$LABEL_DIR"/*; do
 
             if [ -f "$photo" ]; then
-                # upload logic
+                # counter decrement
                 directory_count=$((directory_count + 1))
                 echo "Uploading $count: $LABEL_NAME/$photo"
                 count=$((count - 1))
 
+                # upload photo
                 chmod +r "$photo"
                 edge-impulse-uploader \
                     --silent \
@@ -56,15 +61,18 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                     --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
                 
+                # get last uploaded sample ID
                 sample_id=$(curl --silent --request GET \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/last-uploaded \
                     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.id')
 
+                # check if sample_id is empty
                 if [ -z "$sample_id" ]; then
                     echo "Error: Could not retrieve last uploaded sample ID. Skipping $photo."
                     continue
                 fi
 
+                # request autolabeling
                 curl --silent --request POST \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
                     --header 'Content-Type: application/json' \
@@ -74,6 +82,7 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                         "neuralNetwork": "yolov5"
                     }'
                 
+                # get bounding box from autolabel response
                 bounding_boxes_response=$(curl --silent --request POST \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
                     --header 'Content-Type: application/json' \
@@ -89,11 +98,13 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
                 bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
 
+                # check if bounding box values are valid
                 if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
                     echo "Failed to get bounding box coordinates for sample ID: $sample_id"
                     continue
                 fi
 
+                # upload bounding box
                 curl --request POST \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/bounding-boxes \
                     --header 'Content-Type: application/json' \
@@ -109,7 +120,8 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                             "height": ${bounding_box_height}
                         }
                     ]}'
-
+                    
+            # if is a file
             else
                 echo "Skipping non-file: $photo"
             fi
