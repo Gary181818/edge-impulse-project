@@ -52,7 +52,11 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                     --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
                 
-                sample_id=$(edge-impulse-uploader --last-uploaded-sample-id)
+                sample_id=$(edge-impulse-uploader --last-uploaded-sample-id 2>/dev/null)
+                if [ -z "$sample_id" ]; then
+                    echo "Error: Could not retrieve last uploaded sample ID. Skipping $photo."
+                    continue
+                fi
 
                 curl --silent --request POST \
                     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
@@ -101,7 +105,6 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
             else
                 echo "Skipping non-file: $photo"
-
             fi
         done
     fi
