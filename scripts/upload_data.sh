@@ -145,11 +145,12 @@ for ID in ${list_training}; do
             "neuralNetwork": "yolov5"
         }')
     
-    echo "Bounding boxes response: $bounding_boxes_response"
+    # echo "Bounding boxes response: $bounding_boxes_response"
     bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
     bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
     bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
     bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+    echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
 
     # check if bounding box values are valid
     if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
@@ -207,6 +208,7 @@ for ID in ${list_testing}; do
     bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
     bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
     bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+    echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
 
     # check if bounding box values are valid
     if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
