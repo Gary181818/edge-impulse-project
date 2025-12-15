@@ -146,10 +146,10 @@ for ID in ${list_training}; do
         }')
     
     # echo "Bounding boxes response: $bounding_boxes_response"
-    bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
-    bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
-    bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
-    bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+    bounding_box_x=$(echo "$bounding_boxes_response" | jq '.results[].x')
+    bounding_box_y=$(echo "$bounding_boxes_response" | jq '.results[].y')
+    bounding_box_width=$(echo "$bounding_boxes_response" | jq '.results[].width')
+    bounding_box_height=$(echo "$bounding_boxes_response" | jq '.results[].height')
     echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
 
     # check if bounding box values are valid
@@ -204,10 +204,10 @@ for ID in ${list_testing}; do
         }')
     
     echo "Bounding boxes response: $bounding_boxes_response"
-    bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
-    bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
-    bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
-    bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+    bounding_box_x=$(echo "$bounding_boxes_response" | jq '.results[].x')
+    bounding_box_y=$(echo "$bounding_boxes_response" | jq '.results[].y')
+    bounding_box_width=$(echo "$bounding_boxes_response" | jq '.results[].width')
+    bounding_box_height=$(echo "$bounding_boxes_response" | jq '.results[].height')
     echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
 
     # check if bounding box values are valid
