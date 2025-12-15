@@ -121,13 +121,75 @@ for LABEL_DIR in "$DATA_DIR"/*; do
     fi
 done
 
-list=$(curl --request GET \
-  --url https://studio.edgeimpulse.com/v1/api/847613/raw-data \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq '.rawData[] | {id: .id, label: .label}')
+list_training=$(curl --request GET \
+  --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=training' \
+  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -c '.data[] | {id: .id, label: .label}')
+
+list_testing=$(curl --request GET \
+  --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=testing' \
+  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -c '.data[] | {id: .id, label: .label}')
 
 directory_count=0
 echo "Bounding samples:"
-for SAMPLE in $(echo "$list" | jq -c '.'); do
+for SAMPLE in $(echo "$list_training" | jq -c '.'); do
+    ID=$(echo "$SAMPLE" | jq -r '.id')
+    LABEL=$(echo "$SAMPLE" | jq -r '.label')
+    echo "ID: $ID, Label: $LABEL"
+
+    directory_count=$((directory_count + 1))
+    # get bounding box from autolabel response
+    bounding_boxes_response=$(curl --silent --request POST \
+        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/autolabel \
+        --header 'Content-Type: application/json' \
+        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --data ' 
+        {
+            "neuralNetwork": "yolov5"
+        }')
+    
+    echo "Bounding boxes response: $bounding_boxes_response"
+    bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
+    bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
+    bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
+    bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
+
+    # check if bounding box values are valid
+    if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
+        echo "Failed to get bounding box coordinates for sample ID: $ID"
+        continue
+    fi
+
+    # upload bounding box
+    curl --request POST \
+        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
+        --header 'Content-Type: application/json' \
+        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --data '
+        {
+        "boundingBoxes": [
+            {
+                "label": "'${LABEL}'",
+                "x": ${bounding_box_x},
+                "y": ${bounding_box_y},
+                "width": ${bounding_box_width},
+                "height": ${bounding_box_height}
+            }
+        ]}'
+    
+    curl --request POST \
+        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/edit-label \
+        --header 'Content-Type: application/json' \
+        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --data '
+        {
+            "label": "${LABEL}_${directory_count}" 
+        }'
+    sleep 1
+
+done
+
+directory_count=0
+for SAMPLE in $(echo "$list_testing" | jq -c '.'); do
     ID=$(echo "$SAMPLE" | jq -r '.id')
     LABEL=$(echo "$SAMPLE" | jq -r '.label')
     echo "ID: $ID, Label: $LABEL"
