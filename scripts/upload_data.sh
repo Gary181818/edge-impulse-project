@@ -24,11 +24,25 @@ echo "------------------------------------"
 
 count=0
 for LABEL_DIR in "$DATA_DIR"/*; do
-    if [ -d "$LABEL_DIR" ]; then
-        for photo in "$LABEL_DIR"/*; do
-            count=$((count + 1))
-        done
-    fi
+    [ -d "$LABEL_DIR" ] || continue
+
+    label="$(basename "$LABEL_DIR")"
+    echo "Processing label: $label"
+
+    for f in "$LABEL_DIR"/*; do
+        [ -f "$f" ] || continue
+
+        ((count++))
+
+        dirname="$(dirname "$f")"
+        filename="$(basename "$f")"
+
+        ext="${filename##*.}"
+
+        new="$dirname/${label}_${count}.${ext}"
+
+        mv "$f" "$new"
+    done
 done
 
 # delete all existing sample in the project
@@ -106,6 +120,7 @@ for ID in ${list_training}; do
     this_sample=$(curl --request GET \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.name')
+	echo "$this_sample"
 
     # upload bounding box
     curl --request POST \
