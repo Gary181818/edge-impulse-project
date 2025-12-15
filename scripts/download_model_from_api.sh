@@ -1,8 +1,16 @@
 #!/bin/bash
-EI_API_KEY="ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef" #陳柏安你自己填key
+EI_API_KEY=""
 User_System="runner-linux-x86_64" #架構大概是"runner-linux-x86_64" #這ai都知道我想說什麼了
-projectId="847613" #我怎麼知道專案ID
+projectId=""
 result_file="model.eim"
+config_path="../config.env"
+
+if [ -f "$config_path"]; then
+    export $(cat "$config_path" | grep -v '^#' | xargs)
+    else
+        echo "require config.env"
+if
+projectId="$EI_PROJECT_ID"
 
 if command -v curl &> /dev/null;then #確認curl指令是否存在
     echo "Curl 已安裝，準備就緒。"
