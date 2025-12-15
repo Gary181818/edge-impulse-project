@@ -28,6 +28,11 @@ for LABEL_DIR in "$DATA_DIR"/*; do
         for photo in "$LABEL_DIR"/*; do
             count=$((count + 1))
         done
+        for f in "$LABEL_DIR"/*; do
+            prefix="${f%%_*}"
+            ext="${f##*.}"
+            mv "$f" "${prefix}.$ext"
+        done
     fi
 done
 
@@ -55,7 +60,6 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
                 # upload photo
                 chmod +r "$photo"
-                mv "$photo" "${LABEL_NAME}.jpg_$directory_count.jpg"
                 edge-impulse-uploader \
                     --silent \
                     --category split \
