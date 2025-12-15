@@ -136,7 +136,7 @@ for ID in ${list_training}; do
 
     directory_count=$((directory_count + 1))
     # get bounding box from autolabel response
-    bounding_boxes_response=$(curl --silent --request POST \
+    bounding_boxes_response=$(curl -s --request POST \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/autolabel \
         --header 'Content-Type: application/json' \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
@@ -163,17 +163,13 @@ for ID in ${list_training}; do
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
         --header 'Content-Type: application/json' \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-        --data '
-        {
-        "boundingBoxes": [
-            {
-                "label": "'${LABEL}'",
-                "x": ${bounding_box_x},
-                "y": ${bounding_box_y},
-                "width": ${bounding_box_width},
-                "height": ${bounding_box_height}
-            }
-        ]}'
+        --data "$(jq -n \
+            --arg label "$LABEL" \
+            --argjson x "$bounding_box_x" \
+            --argjson y "$bounding_box_y" \
+            --argjson width "$bounding_box_width" \
+            --argjson height "$bounding_box_height" \
+            '{boundingBoxes: [{label: $label, x: $x, y: $y, width: $width, height: $height}]}')"
     
     curl --request POST \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/edit-label \
@@ -221,17 +217,13 @@ for ID in ${list_testing}; do
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
         --header 'Content-Type: application/json' \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-        --data '
-        {
-        "boundingBoxes": [
-            {
-                "label": "'${LABEL}'",
-                "x": ${bounding_box_x},
-                "y": ${bounding_box_y},
-                "width": ${bounding_box_width},
-                "height": ${bounding_box_height}
-            }
-        ]}'
+        --data "$(jq -n \
+            --arg label "$LABEL" \
+            --argjson x "$bounding_box_x" \
+            --argjson y "$bounding_box_y" \
+            --argjson width "$bounding_box_width" \
+            --argjson height "$bounding_box_height" \
+            '{boundingBoxes: [{label: $label, x: $x, y: $y, width: $width, height: $height}]}')"
     
     curl --request POST \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/edit-label \
