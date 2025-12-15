@@ -28,11 +28,6 @@ for LABEL_DIR in "$DATA_DIR"/*; do
         for photo in "$LABEL_DIR"/*; do
             count=$((count + 1))
         done
-        for f in "$LABEL_DIR"/*; do
-            prefix="${f%%_*}"
-            ext="${f##*.}"
-            mv "$f" "${prefix}.$ext"
-        done
     fi
 done
 
