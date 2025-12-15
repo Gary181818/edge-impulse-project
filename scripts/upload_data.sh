@@ -33,7 +33,7 @@ done
 
 # delete all existing sample in the project
 curl --request POST \
-  --url https://studio.edgeimpulse.com/v1/api/{projectId}/raw-data/delete-all \
+  --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/delete-all \
   --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef'
 
 # for every label directory
@@ -70,16 +70,6 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                     echo "Error: Could not retrieve last uploaded sample ID. Skipping $photo."
                     continue
                 fi
-
-                # request autolabeling
-                curl --silent --request POST \
-                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
-                    --header 'Content-Type: application/json' \
-                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-                    --data ' 
-                    {
-                        "neuralNetwork": "yolov5"
-                    }'
                 
                 # get bounding box from autolabel response
                 bounding_boxes_response=$(curl --silent --request POST \
