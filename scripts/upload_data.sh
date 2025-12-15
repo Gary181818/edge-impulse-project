@@ -55,10 +55,10 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 
                 # upload photo
                 chmod +r "$photo"
+                mv "$photo" "${LABEL_NAME}.jpg_$directory_count.jpg"
                 edge-impulse-uploader \
                     --silent \
                     --category split \
-                    --name "${LABEL_NAME}_${directory_count}" \
                     "$photo"
             else
                 echo "Skipping non-file: $photo"
