@@ -1,16 +1,5 @@
-#!/bin/bash
-# source "$(dirname "$0")/config.env
-
-if ! command -v edge-impulse-uploader &> /dev/null; then
-    echo "not found edge-impulse-uploader, please install CLI"
-    exit 1
-fi
-
-if ! command -v jq &> /dev/null; then
-    echo "jq not found, installing..."
-    sudo apt-get update
-    sudo apt-get install -y jq
-fi
+#!/usr/bin/env bash
+set -e
 
 DATA_DIR="../data/edge-impulse-training-data"
 
@@ -47,8 +36,8 @@ done
 
 # delete all existing sample in the project
 curl --request POST \
-  --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/delete-all \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef'
+  --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/delete-all" \
+  --header "x-api-key: ${API_KEY}"
 
 # for every label directory
 for LABEL_DIR in "$DATA_DIR"/*; do
@@ -81,12 +70,12 @@ for LABEL_DIR in "$DATA_DIR"/*; do
 done
 
 list_training=$(curl -s --request GET \
-  --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=training' \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.samples[].id')
+  --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data?category=training" \
+  --header "x-api-key: ${API_KEY}" | jq -r '.samples[].id')
 
 list_testing=$(curl -s --request GET \
-  --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=testing' \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.samples[].id')
+  --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data?category=testing" \
+  --header "x-api-key: ${API_KEY}" | jq -r '.samples[].id')
 
 directory_count=0
 echo "Bounding samples:"
@@ -96,9 +85,9 @@ for ID in ${list_training}; do
     directory_count=$((directory_count + 1))
     # get bounding box from autolabel response
     bounding_boxes_response=$(curl -s --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/autolabel \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/autolabel" \
+        --header "Content-Type: application/json" \
+        --header "x-api-key: ${API_KEY}" \
         --data ' 
         {
             "neuralNetwork": "yolov5"
@@ -118,17 +107,17 @@ for ID in ${list_training}; do
     fi
 
     this_sample=$(curl -s --request GET \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.filename')
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}" \
+        --header "x-api-key: ${API_KEY}" | jq -r '.sample.filename')
     
     this_sample="${this_sample%%_*}"
 	echo "$this_sample"
 
     # upload bounding box
     curl --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/bounding-boxes" \
+        --header "Content-Type: application/json" \
+        --header "x-api-key: ${API_KEY}" \
         --data "$(jq -n \
             --arg label "${this_sample}" \
             --argjson x "$bounding_box_x" \
@@ -148,9 +137,9 @@ for ID in ${list_testing}; do
     directory_count=$((directory_count + 1))
     # get bounding box from autolabel response
     bounding_boxes_response=$(curl --silent --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/autolabel \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/autolabel" \
+        --header "Content-Type: application/json" \
+        --header "x-api-key: ${API_KEY}" \
         --data ' 
         {
             "neuralNetwork": "yolov5"
@@ -169,16 +158,16 @@ for ID in ${list_testing}; do
     fi
 
     this_sample=$(curl -s --request GET \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.filename')
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}" \
+        --header "x-api-key: ${API_KEY}" | jq -r '.sample.filename')
 
     this_sample="${this_sample%%_*}"
 
     # upload bounding box
     curl --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+        --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/bounding-boxes" \
+        --header "Content-Type: application/json" \
+        --header "x-api-key: ${API_KEY}" \
         --data "$(jq -n \
             --arg label "${this_sample}" \
             --argjson x "$bounding_box_x" \
