@@ -121,20 +121,21 @@ for LABEL_DIR in "$DATA_DIR"/*; do
     fi
 done
 
-list_training=$(curl --request GET \
+list_training=$(curl -s --request GET \
   --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=training' \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -c '.data[] | {id: .id, label: .label}')
+  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef')
 
-list_testing=$(curl --request GET \
+list_testing=$(curl -s --request GET \
   --url 'https://studio.edgeimpulse.com/v1/api/847613/raw-data?category=testing' \
-  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -c '.data[] | {id: .id, label: .label}')
+  --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef')
 
 directory_count=0
 echo "Bounding samples:"
-for SAMPLE in $(echo "$list_training" | jq -c '.'); do
+for SAMPLE in $(echo "$list_training" | jq -r '.samples'); do
     ID=$(echo "$SAMPLE" | jq -r '.id')
     LABEL=$(echo "$SAMPLE" | jq -r '.label')
-    echo "ID: $ID, Label: $LABEL"
+    echo "ID: $ID"
+    echo "Label: $LABEL"
 
     directory_count=$((directory_count + 1))
     # get bounding box from autolabel response
