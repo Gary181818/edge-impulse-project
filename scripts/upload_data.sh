@@ -58,7 +58,6 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 edge-impulse-uploader \
                     --silent \
                     --category split \
-                    --label "${LABEL_NAME}_${directory_count}" \
                     "$photo"
                 
                 # get last uploaded sample ID
@@ -120,7 +119,16 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                             "height": ${bounding_box_height}
                         }
                     ]}'
-                    
+                
+                curl --request POST \
+                    --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/edit-label \
+                    --header 'Content-Type: application/json' \
+                    --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
+                    --data '
+                    {
+                        "label": "${LABEL_NAME}_${directory_count}" 
+                    }'
+
             # if is a file
             else
                 echo "Skipping non-file: $photo"
