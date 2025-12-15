@@ -120,6 +120,8 @@ for ID in ${list_training}; do
     this_sample=$(curl -s --request GET \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.filename')
+    
+    this_sample="${this_sample%%_*}"
 	echo "$this_sample"
 
     # upload bounding box
@@ -169,6 +171,8 @@ for ID in ${list_testing}; do
     this_sample=$(curl -s --request GET \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.filename')
+
+    this_sample="${this_sample%%_*}"
 
     # upload bounding box
     curl --request POST \
