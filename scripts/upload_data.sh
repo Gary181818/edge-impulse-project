@@ -12,7 +12,7 @@ if ! command -v jq &> /dev/null; then
     sudo apt-get install -y jq
 fi
 
-DATA_DIR="../data"
+DATA_DIR="../data/edge-impulse-training-data"
 
 if [ ! -d "$DATA_DIR" ]; then
     echo "not found directory: $DATA_DIR"
@@ -58,62 +58,8 @@ for LABEL_DIR in "$DATA_DIR"/*; do
                 edge-impulse-uploader \
                     --silent \
                     --category split \
+                    --name "${LABEL_NAME}_${directory_count}" \
                     "$photo"
-                
-                # get last uploaded sample ID
-                # sample_id=$(curl --silent --request GET \
-                #     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/last-uploaded \
-                #     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.id')
-                
-                # get bounding box from autolabel response
-                # bounding_boxes_response=$(curl --silent --request POST \
-                #     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/autolabel \
-                #     --header 'Content-Type: application/json' \
-                #     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-                #     --data ' 
-                #     {
-                #         "neuralNetwork": "yolov5"
-                #     }')
-                
-                # echo "Bounding boxes response: $bounding_boxes_response"
-                # bounding_box_x=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].x')
-                # bounding_box_y=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].y')
-                # bounding_box_width=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].width')
-                # bounding_box_height=$(echo "$bounding_boxes_response" | jq '.boundingBoxes[0].height')
-
-                # # check if bounding box values are valid
-                # if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
-                #     echo "Failed to get bounding box coordinates for sample ID: $sample_id"
-                #     continue
-                # fi
-
-                # # upload bounding box
-                # curl --request POST \
-                #     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/bounding-boxes \
-                #     --header 'Content-Type: application/json' \
-                #     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-                #     --data '
-                #     {
-                #     "boundingBoxes": [
-                #         {
-                #             "label": "'${LABEL_NAME}'",
-                #             "x": ${bounding_box_x},
-                #             "y": ${bounding_box_y},
-                #             "width": ${bounding_box_width},
-                #             "height": ${bounding_box_height}
-                #         }
-                #     ]}'
-                
-                # curl --request POST \
-                #     --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${sample_id}/edit-label \
-                #     --header 'Content-Type: application/json' \
-                #     --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-                #     --data '
-                #     {
-                #         "label": "${LABEL_NAME}_${directory_count}" 
-                #     }'
-
-            # if is a file
             else
                 echo "Skipping non-file: $photo"
             fi
@@ -150,7 +96,7 @@ for ID in ${list_training}; do
     bounding_box_y=$(echo "$bounding_boxes_response" | jq '.results[].y')
     bounding_box_width=$(echo "$bounding_boxes_response" | jq '.results[].width')
     bounding_box_height=$(echo "$bounding_boxes_response" | jq '.results[].height')
-    echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
+    echo "x:${bounding_boxes_x} y:${bounding_boxes_y} height:${bounding_boxes_width} width:${bounding_boxes_height}"
 
     # check if bounding box values are valid
     if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
@@ -158,13 +104,17 @@ for ID in ${list_training}; do
         continue
     fi
 
+    this_sample=$(curl --request GET \
+        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
+        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.name')
+
     # upload bounding box
     curl --request POST \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
         --header 'Content-Type: application/json' \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
         --data "$(jq -n \
-            --arg label "$LABEL" \
+            --arg label "${this_sample}" \
             --argjson x "$bounding_box_x" \
             --argjson y "$bounding_box_y" \
             --argjson width "$bounding_box_width" \
@@ -199,12 +149,11 @@ for ID in ${list_testing}; do
             "neuralNetwork": "yolov5"
         }')
     
-    echo "Bounding boxes response: $bounding_boxes_response"
     bounding_box_x=$(echo "$bounding_boxes_response" | jq '.results[].x')
     bounding_box_y=$(echo "$bounding_boxes_response" | jq '.results[].y')
     bounding_box_width=$(echo "$bounding_boxes_response" | jq '.results[].width')
     bounding_box_height=$(echo "$bounding_boxes_response" | jq '.results[].height')
-    echo "${bounding_boxes_x} ${bounding_boxes_y} ${bounding_boxes_width} ${bounding_boxes_height}"
+    echo "x:${bounding_boxes_x} y:${bounding_boxes_y} height:${bounding_boxes_width} width:${bounding_boxes_height}"
 
     # check if bounding box values are valid
     if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
@@ -212,13 +161,17 @@ for ID in ${list_testing}; do
         continue
     fi
 
+    this_sample=$(curl --request GET \
+        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID} \
+        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' | jq -r '.sample.name')
+
     # upload bounding box
     curl --request POST \
         --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/bounding-boxes \
         --header 'Content-Type: application/json' \
         --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
         --data "$(jq -n \
-            --arg label "$LABEL" \
+            --arg label "${this_sample}" \
             --argjson x "$bounding_box_x" \
             --argjson y "$bounding_box_y" \
             --argjson width "$bounding_box_width" \
