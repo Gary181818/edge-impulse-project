@@ -134,15 +134,6 @@ for ID in ${list_training}; do
             --argjson width "$bounding_box_width" \
             --argjson height "$bounding_box_height" \
             '{boundingBoxes: [{label: $label, x: $x, y: $y, width: $width, height: $height}]}')"
-    
-    curl --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/edit-label \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-        --data '
-        {
-            "label": "${LABEL}_${directory_count}" 
-        }'
     sleep 1
 
 done
@@ -191,15 +182,6 @@ for ID in ${list_testing}; do
             --argjson width "$bounding_box_width" \
             --argjson height "$bounding_box_height" \
             '{boundingBoxes: [{label: $label, x: $x, y: $y, width: $width, height: $height}]}')"
-    
-    curl --request POST \
-        --url https://studio.edgeimpulse.com/v1/api/847613/raw-data/${ID}/edit-label \
-        --header 'Content-Type: application/json' \
-        --header 'x-api-key: ei_3b3a662ca96bb65c7f0b594f1316af3bc221463bc942ad97384a56458ec24fef' \
-        --data '
-        {
-            "label": "${LABEL}_${directory_count}" 
-        }'
     sleep 1
 
 done
