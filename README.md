@@ -39,7 +39,7 @@ sudo apt upgrade
 sudo apt upgrade -y
 
 # install basic development tools
-sudo apt install -y build-essential curl wget git unzip
+sudo apt install -y build-essential curl wget git unzip python3 python3-pip
 ```
 
 #### Nodejs 

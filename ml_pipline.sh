@@ -50,6 +50,8 @@ check_dependency curl "curl"
 check_dependency jq "jq"
 check_dependency node "Node.js"
 check_dependency edge-impulse-uploader "Edge Impulse CLI"
+check_dependency python3 "Python 3"
+check_dependency pip3 "pip3"
 
 echo "------------------------------------------------------------"
 echo "All required dependencies are installed."
