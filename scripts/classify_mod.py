@@ -36,7 +36,20 @@ def main():
                 img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
                 # ❗直接丟 image，不要自己 resize / flatten
-                _, result = runner.classify(img_rgb)
+
+                img_gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
+        
+            # 4. 縮放到目標尺寸
+                img_resized = cv2.resize(img_gray, (target_width, target_height))
+                
+                # 5. 轉換為 float32
+                img_float = img_resized.astype('float32')
+                
+                # 6. 【關鍵修正】展平成一維陣列
+                img_processed = img_float.flatten()
+
+
+                result = runner.classify(img_rgb)
 
                 classification = result["classification"]
                 pred_label, confidence = max(
