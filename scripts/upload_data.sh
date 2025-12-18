@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
-set -e
 
-DATA_DIR="../data/edge-impulse-training-data"
+PROJECT_ID="$EI_PROJECT_ID"
+API_KEY="$EI_API_KEY"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+DATA_DIR="${1:-$PROJECT_ROOT/data/edge-impulse-training-data}"
 
 if [ ! -d "$DATA_DIR" ]; then
     echo "not found directory: $DATA_DIR"
     exit 1
 fi
+
+echo "$SCRIPT_DIR"
+echo "$PROJECT_ROOT"
 
 echo "Directory Scanning..."
 echo "------------------------------------"
@@ -19,26 +27,36 @@ for LABEL_DIR in "$DATA_DIR"/*; do
     echo "Processing label: $label"
 
     for f in "$LABEL_DIR"/*; do
-        [ -f "$f" ] || continue
-
-        ((count++))
-
+        if [ ! -f "$f" ]; then 
+		continue
+	fi
+        ((++count))
         dirname="$(dirname "$f")"
         filename="$(basename "$f")"
-
+	
         ext="${filename##*.}"
 
         new="$dirname/${label}_${count}.${ext}"
-
         mv "$f" "$new"
     done
 done
 
-# delete all existing sample in the project
-curl --request POST \
-  --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/delete-all" \
-  --header "x-api-key: ${API_KEY}"
+echo "Delete all existing sample on edge-impulse"
 
+
+# delete all existing sample in the project
+DELETE_DATA=$(curl -s --request POST \
+  --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/delete-all" \
+  --header "x-api-key: ${API_KEY}" | jq -r '.success')
+
+if [ "$DELETE_DATA" = "true" ]; then
+    echo "success"
+else 
+    echo "Failed"
+fi
+
+
+echo "Uploading data..."
 # for every label directory
 for LABEL_DIR in "$DATA_DIR"/*; do
 
@@ -51,23 +69,28 @@ for LABEL_DIR in "$DATA_DIR"/*; do
         for photo in "$LABEL_DIR"/*; do
 
             if [ -f "$photo" ]; then
+                echo "$photo"
                 # counter decrement
                 directory_count=$((directory_count + 1))
-                echo "Uploading $count: $LABEL_NAME/$photo"
+                echo "Uploading $count: $LABEL_NAME"
+                echo "photo dir: $photo"
                 count=$((count - 1))
+
+                RELATIVE_PHOTO_PATH="$(realpath --relative-to="$PROJECT_ROOT" "$photo")"
 
                 # upload photo
                 chmod +r "$photo"
                 edge-impulse-uploader \
-                    --silent \
                     --category split \
-                    "$photo"
+                    "$RELATIVE_PHOTO_PATH"
             else
                 echo "Skipping non-file: $photo"
             fi
         done
     fi
 done
+
+echo "Auto labeling..."
 
 list_training=$(curl -s --request GET \
   --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data?category=training" \

@@ -82,6 +82,8 @@ confirm_step \
 echo "------------------------------------------------------------"
 echo "All steps confirmed. Proceeding with Edge Impulse automation..."
 
+chmod +r config.env
+
 if [[ ! -f config.env ]]; then
     echo "❌ config.env not found"
     exit 1
@@ -91,7 +93,7 @@ set -a
 source config.env
 set +a
 
-required_vars=(API_KEY PROJECT_ID)
+required_vars=(EI_API_KEY EI_PROJECT_ID)
 
 for var in "${required_vars[@]}"; do
     if [[ -z "${!var}" ]]; then
@@ -102,7 +104,7 @@ done
 
 chmod +x scripts/upload_data.sh
 chmod +x scripts/download_model.sh
-chmod +x run_inferance.sh
+chmod +x scripts/run_inference.sh
 
 bash scripts/upload_data.sh
 
