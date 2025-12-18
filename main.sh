@@ -81,10 +81,9 @@ confirm_step \
 
 echo "4. Check project type"
 
-if [ ! -f "$CONFIG_FILE" ]; then
-    chmod +x scripts/init_project.sh
-    bash scripts/init_project.sh
-fi
+chmod +w $CONFIG_FILE
+chmod +x scripts/init_project.sh
+bash scripts/init_project.sh
 
 source "$CONFIG_FILE"
 
@@ -92,25 +91,26 @@ if [ "$PROJECT_MODE" = "classification" ]; then
     confirm_step \
     "Project mode is set to Image Classification." \
     "- Navigate to data/edge-impulse-training-data/\n- Group samples with the same label into the same folder\n- Name each folder exactly as the label you want to use in Edge Impulse\n- Example:\n  data/edge-impulse-training-data/\n  ├── walking/\n  ├── running/\n  └── idle/"
-elseif [ "$PROJECT_MODE" = "detection" ]; then
+elif [ "$PROJECT_MODE" = "detection" ]; then
     confirm_step \
     "Project mode is set to Image Detection." \
     "- Navigate to data/edge-impulse-training-data/\n- Place all images directly in this folder without subfolders\n- Ensure each image has an associated annotation file if required by your detection model\n- Example:\n  data/edge-impulse-training-data/\n  ├── image1.jpg\n  ├── image1.txt\n  ├── image2.jpg\n  └── image2.txt"
-else
+fi
 
 
 echo "------------------------------------------------------------"
 echo "All steps confirmed. Proceeding with Edge Impulse automation..."
 
-chmod +r config.env
+chmod +r config/config.env
 
-if [[ ! -f config.env ]]; then
+if [[ ! -f config/config.env ]]; then
     echo "❌ config.env not found"
     exit 1
 fi
 
 set -a
-source config.env
+source config/config.env
+source config/project.conf
 set +a
 
 required_vars=(EI_API_KEY EI_PROJECT_ID)

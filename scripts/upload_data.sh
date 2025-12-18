@@ -137,6 +137,10 @@ upload_detection_data() {
 }
 
 #Program starts here
+
+echo "$SCRIPT_DIR"
+echo "$PROJECT_ROOT"
+
 if [ ! -d "$DATA_DIR" ]; then
     echo "not found directory: $DATA_DIR"
     exit 1

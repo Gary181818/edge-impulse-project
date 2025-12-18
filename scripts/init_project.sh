@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
+set -e
 
 echo "Select project type:"
 echo "1) Image Classification"
 echo "2) Image Detection"
 
 read -p "Enter choice [1/2]: " choice
+
+echo "$choice"
 
 case "$choice" in
     1)
@@ -19,8 +22,7 @@ case "$choice" in
         ;;
 esac
 
-
-cat <<EOF > ../config/project.conf
+cat <<EOF > config/project.conf
 PROJECT_MODE="$MODE"
 EOF
 
