@@ -1,47 +1,20 @@
 #!/usr/bin/env bash
 set -e
 
-MODEL="./model.eim"
-IMAGE_DIR="./data/local-inference"
-RESULT_DIR="./results"
-OUTPUT_DIR="./output"
+MODEL_PATH="../models/model.eim"
+TEST_INPUT="../data/local-inference"
+CLASSIFICATION_INFERENCR_PATH=../inference/classification.py
+DETECTION_INFERENCE_PATH=../inference/detection.py
+PROJECT_MODE="classification"
 
-# 基本檢查
-[ -x "$MODEL" ] || { echo "Model not executable"; exit 1; }
-command -v python3 >/dev/null || { echo "python3 not found"; exit 1; }
+export EI_MODEL_PATH="$MODEL_PATH"
 
-mkdir -p "$RESULT_DIR" "$OUTPUT_DIR"
 
-for img in "$IMAGE_DIR"/*.{jpg,png}; do
-    [ -f "$img" ] || continue
-
-    name=$(basename "$img")
-    base="${name%.*}"
-
-    json="$RESULT_DIR/$base.json"
-    out_img="$OUTPUT_DIR/${base}_out.jpg"
-
-    echo "================================="
-    echo "Processing image: $name"
-
-    # 1. Inference
-    if "$MODEL" \
-        --input "$img" \
-        --output-format json \
-        > "$json"; then
-        echo "Inference done"
-    else
-        echo "Inference failed: $name"
-        continue
-    fi
-
-    # 2. Draw bounding boxes
-    python3 - <<EOF
-from draw_bbox import draw
-draw("$img", "$json", "$out_img")
-EOF
-
-    echo "Output saved: $out_img"
-done
-
-echo "All images processed."
+if [ "$PROJECT_MODE" = "classification" ]; then
+    echo "Starting Local classification..."
+    chmod +x "../inference/classification.py"
+    python3 ../inference/classification.py "$TEST_INPUT"
+else
+    echo "Not a classification project"
+    exit 1
+fi
