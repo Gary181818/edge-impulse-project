@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -e
 
+CONFIG_FILE="config/project.conf"
+
 check_dependency () {
     local cmd="$1"
     local name="$2"
@@ -29,6 +31,7 @@ confirm_step () {
     fi
     echo
 }
+
 
 echo $' _____ ____   ____ _____   ___ __  __ ____  _   _ _     ____  _____ 
 | ____|  _ \\ / ___| ____| |_ _|  \\/  |  _ \\| | | | |   / ___|| ____|
@@ -75,9 +78,26 @@ confirm_step \
 "3. Ensure you have the necessary permissions and API keys." \
 "- Verify your API key has permission to upload data and trigger training.\n- Test the API key if necessary."
 
-confirm_step \
-"4. Prepare your dataset for upload." \
-"- Navigate to data/edge-impulse-training-data/\n- Group samples with the same label into the same folder\n- Name each folder exactly as the label you want to use in Edge Impulse\n- Example:\n  data/edge-impulse-training-data/\n  ├── walking/\n  ├── running/\n  └── idle/"
+
+echo "4. Check project type"
+
+if [ ! -f "$CONFIG_FILE" ]; then
+    chmod +x scripts/init_project.sh
+    bash scripts/init_project.sh
+fi
+
+source "$CONFIG_FILE"
+
+if [ "$PROJECT_MODE" = "classification" ]; then
+    confirm_step \
+    "Project mode is set to Image Classification." \
+    "- Navigate to data/edge-impulse-training-data/\n- Group samples with the same label into the same folder\n- Name each folder exactly as the label you want to use in Edge Impulse\n- Example:\n  data/edge-impulse-training-data/\n  ├── walking/\n  ├── running/\n  └── idle/"
+elseif [ "$PROJECT_MODE" = "detection" ]; then
+    confirm_step \
+    "Project mode is set to Image Detection." \
+    "- Navigate to data/edge-impulse-training-data/\n- Place all images directly in this folder without subfolders\n- Ensure each image has an associated annotation file if required by your detection model\n- Example:\n  data/edge-impulse-training-data/\n  ├── image1.jpg\n  ├── image1.txt\n  ├── image2.jpg\n  └── image2.txt"
+else
+
 
 echo "------------------------------------------------------------"
 echo "All steps confirmed. Proceeding with Edge Impulse automation..."
