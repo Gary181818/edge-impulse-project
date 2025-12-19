@@ -5,7 +5,7 @@ echo "Select project type:"
 echo "1) Image Classification"
 echo "2) Image Detection"
 
-read -p "Enter choice [1/2]: " choice
+read -r -p "Enter choice [1/2]: " choice
 
 echo "$choice"
 

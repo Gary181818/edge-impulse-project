@@ -23,7 +23,7 @@ confirm_step () {
     echo "$message"
     echo "$description"
     echo
-    read -p "Have you completed this step? (y/n): " answer
+    read -r -p "Have you completed this step? (y/n): " answer
 
     if [[ "$answer" != "y" ]]; then
         echo "Please complete the step before continuing. Exiting."
@@ -78,6 +78,10 @@ confirm_step \
 "3. Ensure you have the necessary permissions and API keys." \
 "- Verify your API key has permission to upload data and trigger training.\n- Test the API key if necessary."
 
+set -a
+source config/config.env
+source config/project.conf
+set +a
 
 echo "4. Check project type"
 
@@ -85,7 +89,6 @@ chmod +w $CONFIG_FILE
 chmod +x scripts/init_project.sh
 bash scripts/init_project.sh
 
-source "$CONFIG_FILE"
 
 if [ "$PROJECT_MODE" = "classification" ]; then
     confirm_step \
@@ -108,10 +111,7 @@ if [[ ! -f config/config.env ]]; then
     exit 1
 fi
 
-set -a
-source config/config.env
-source config/project.conf
-set +a
+
 
 
 required_vars=(EI_API_KEY EI_PROJECT_ID)
