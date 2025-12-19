@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-
-source ../config/project.conf
+set -e
 
 PROJECT_ID="$EI_PROJECT_ID"
 API_KEY="$EI_API_KEY"
@@ -105,32 +104,33 @@ upload_detection_data() {
 
     directory_count=0
     echo "Bounding samples:"
-    for ID in ${list_training}; do
+    for ID in ${list_training} ${list_testing}; do
         echo "ID: $ID"
 
-        directory_count=$((directory_count + 1))
-        # get bounding box from autolabel response
-        bounding_boxes_response=$(curl -s --request POST \
+        # get autolabel result (results is already an array)
+        bounding_boxes=$(curl -s --request POST \
             --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/autolabel" \
             --header "Content-Type: application/json" \
             --header "x-api-key: ${API_KEY}" \
-            --data ' 
-            {
+            --data '{
                 "neuralNetwork": "yolov5"
-            }')
-        
-        # echo "Bounding boxes response: $bounding_boxes_response"
-        bounding_box_x=$(echo "$bounding_boxes_response" | jq '.results[].x')
-        bounding_box_y=$(echo "$bounding_boxes_response" | jq '.results[].y')
-        bounding_box_width=$(echo "$bounding_boxes_response" | jq '.results[].width')
-        bounding_box_height=$(echo "$bounding_boxes_response" | jq '.results[].height')
-        echo "x:${bounding_boxes_x} y:${bounding_boxes_y} height:${bounding_boxes_width} width:${bounding_boxes_height}"
+            }' | jq '.results')
 
-        # check if bounding box values are valid
-        if [ -z "$bounding_box_x" ] || [ -z "$bounding_box_y" ] || [ -z "$bounding_box_width" ] || [ -z "$bounding_box_height" ]; then
-            echo "Failed to get bounding box coordinates for sample ID: $ID"
+        # check empty
+        if [ "$bounding_boxes" = "null" ] || [ "$bounding_boxes" = "[]" ]; then
+            echo "No bounding boxes for sample ${ID}"
             continue
         fi
+
+        # set bounding boxes
+        set_bounding_box=$(curl -s --request POST \
+            --url "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/raw-data/${ID}/bounding-boxes" \
+            --header "Content-Type: application/json" \
+            --header "x-api-key: ${API_KEY}" \
+            --data "$(jq -n --argjson boxes "$bounding_boxes" '{boundingBoxes: $boxes}')")
+
+        echo "Bounding box set for sample ${ID}"
+
         sleep 1
 
     done
@@ -140,6 +140,11 @@ upload_detection_data() {
 
 echo "$SCRIPT_DIR"
 echo "$PROJECT_ROOT"
+echo "$PROJECT_MODE"
+
+echo "$API_KEY"
+echo "$PROJECT_ID"
+
 
 if [ ! -d "$DATA_DIR" ]; then
     echo "not found directory: $DATA_DIR"
@@ -165,3 +170,5 @@ case "$PROJECT_MODE" in
         exit 1
         ;;
 esac
+
+echo "Upload Success"

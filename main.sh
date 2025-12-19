@@ -113,6 +113,7 @@ source config/config.env
 source config/project.conf
 set +a
 
+
 required_vars=(EI_API_KEY EI_PROJECT_ID)
 
 for var in "${required_vars[@]}"; do
@@ -122,6 +123,8 @@ for var in "${required_vars[@]}"; do
     fi
 done
 
+edge-impulse-uploader --clean --silent || true
+
 chmod +x scripts/upload_data.sh
 chmod +x scripts/download_model.sh
 chmod +x scripts/run_inference.sh
@@ -129,5 +132,9 @@ chmod +x scripts/run_inference.sh
 bash scripts/upload_data.sh
 
 
+confirm_step \
+"Setting model and trigger model " \
+"- Please go to Edge Impulse Studio and configure the model settings before continuing."
 
+bash scripts/download_model.sh
 
