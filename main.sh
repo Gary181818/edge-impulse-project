@@ -80,7 +80,6 @@ confirm_step \
 
 set -a
 source config/config.env
-source config/project.conf
 set +a
 
 echo "4. Check project type"
@@ -99,6 +98,10 @@ elif [ "$PROJECT_MODE" = "detection" ]; then
     "Project mode is set to Image Detection." \
     "- Navigate to data/edge-impulse-training-data/\n- Place all images directly in this folder without subfolders\n- Ensure each image has an associated annotation file if required by your detection model\n- Example:\n  data/edge-impulse-training-data/\n  ├── image1.jpg\n  ├── image1.txt\n  ├── image2.jpg\n  └── image2.txt"
 fi
+
+set -a 
+source config/project.conf
+set +a 
 
 
 echo "------------------------------------------------------------"

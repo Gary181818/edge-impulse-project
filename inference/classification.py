@@ -1,72 +1,105 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 
-import sys
+try:
+    import cv2
+except ImportError:
+    print('Missing OpenCV, install via `pip3 install "opencv-python>=4.5.1.48,<5"`')
+    exit(1)
 import os
+import sys
+import getopt
 from edge_impulse_linux.image import ImageImpulseRunner
 
+runner = None
 
-MODEL_PATH = "../models/model.eim"
+def help():
+    print('python classify-image.py <path_to_model.eim> <path_to_image.jpg>')
 
-def infer_image(runner, image_path):
-    """對單張圖片做分類"""
-    features, result = runner.classify(image_path)
+def main(argv):
+    try:
+        opts, args = getopt.getopt(argv, "h", ["--help"])
+    except getopt.GetoptError:
+        help()
+        sys.exit(2)
 
-    if "classification" not in result["result"]:
-        raise RuntimeError("No classification result returned")
+    for opt, arg in opts:
+        if opt in ('-h', '--help'):
+            help()
+            sys.exit()
 
-    return result["result"]["classification"]
+    if len(args) != 2:
+        help()
+        sys.exit(2)
 
+    model = args[0]
 
-def run_single_image(runner, image_path):
-    print(f"\n[INFO] Inferencing image: {image_path}")
+    dir_path = os.path.dirname(os.path.realpath(__file__))
+    modelfile = os.path.join(dir_path, model)
 
-    classification = infer_image(runner, image_path)
+    print('MODEL: ' + modelfile)
 
-    # 依 confidence 排序
-    sorted_result = sorted(
-        classification.items(),
-        key=lambda x: x[1],
-        reverse=True
-    )
+    with ImageImpulseRunner(modelfile) as runner:
+        try:
+            model_info = runner.init()
+            # model_info = runner.init(debug=True, timeout=60) # to get debug print out and set longer timeout
 
-    for label, score in sorted_result:
-        print(f"  {label:15s}: {score:.4f}")
+            print('Loaded runner for "' + model_info['project']['owner'] + ' / ' + model_info['project']['name'] + '"')
+            labels = model_info['model_parameters']['labels']
 
+            img = cv2.imread(args[1])
+            if img is None:
+                print('Failed to load image', args[1])
+                exit(1)
 
-def run_directory(runner, directory):
-    images = [
-        os.path.join(directory, f)
-        for f in os.listdir(directory)
-        if f.lower().endswith((".jpg", ".png", ".jpeg"))
-    ]
+            # imread returns images in BGR format, so we need to convert to RGB
+            img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
-    if not images:
-        raise RuntimeError("No images found in directory")
+            # get_features_from_image also takes a crop direction arguments in case you don't have square images
+            # features, cropped = runner.get_features_from_image(img)
 
-    for img in images:
-        run_single_image(runner, img)
+            # this mode uses the same settings used in studio to crop and resize the input
+            features, cropped = runner.get_features_from_image_auto_studio_settings(img)
 
+            res = runner.classify(features)
 
-def main():
-    if len(sys.argv) != 2:
-        print("Usage:")
-        print("  python classification.py <image|directory>")
-        sys.exit(1)
+            if "classification" in res["result"].keys():
+                print('Result (%d ms.) ' % (res['timing']['dsp'] + res['timing']['classification']), end='')
+                for label in labels:
+                    score = res['result']['classification'][label]
+                    print('%s: %.2f\t' % (label, score), end='')
+                print('', flush=True)
 
-    input_path = sys.argv[1]
+            elif "bounding_boxes" in res["result"].keys():
+                print('Found %d bounding boxes (%d ms.)' % (len(res["result"]["bounding_boxes"]), res['timing']['dsp'] + res['timing']['classification']))
+                for bb in res["result"]["bounding_boxes"]:
+                    print('\t%s (%.2f): x=%d y=%d w=%d h=%d' % (bb['label'], bb['value'], bb['x'], bb['y'], bb['width'], bb['height']))
+                    cropped = cv2.rectangle(cropped, (bb['x'], bb['y']), (bb['x'] + bb['width'], bb['y'] + bb['height']), (255, 0, 0), 1)
 
-    if not os.path.exists(input_path):
-        print(f"Path not found: {input_path}")
-        sys.exit(1)
+            elif "freeform" in res['result'].keys():
+                print('Result (%d ms.)' % (res['timing']['dsp'] + res['timing']['classification']))
+                for i in range(0, len(res['result']['freeform'])):
+                    print(f'    Freeform output {i}:', ", ".join(f"{x:.4f}" for x in res['result']['freeform'][i]))
 
-    print("[INFO] Loading Edge Impulse model...")
-    with ImageImpulseRunner(MODEL_PATH) as runner:
+            if "visual_anomaly_grid" in res["result"].keys():
+                print('Found %d visual anomalies (%d ms.)' % (len(res["result"]["visual_anomaly_grid"]), res['timing']['dsp'] +
+                                                                                                            res['timing']['classification'] +
+                                                                                                            res['timing']['anomaly']))
+                for grid_cell in res["result"]["visual_anomaly_grid"]:
+                    print('\t%s (%.2f): x=%d y=%d w=%d h=%d' % (grid_cell['label'], grid_cell['value'], grid_cell['x'], grid_cell['y'], grid_cell['width'], grid_cell['height']))
+                    cropped = cv2.rectangle(cropped, (grid_cell['x'], grid_cell['y']), (grid_cell['x'] + grid_cell['width'], grid_cell['y'] + grid_cell['height']), (255, 125, 0), 1)
+                values = [grid_cell['value'] for grid_cell in res["result"]["visual_anomaly_grid"]]
+                mean_value = sum(values) / len(values)
+                max_value = max(values)
+                print('Max value: %.2f' % max_value)
+                print('Mean value: %.2f' % mean_value)
 
-        if os.path.isfile(input_path):
-            run_single_image(runner, input_path)
-        else:
-            run_directory(runner, input_path)
+            # the image will be resized and cropped, save a copy of the picture here
+            # so you can see what's being passed into the classifier
+            cv2.imwrite('debug.jpg', cv2.cvtColor(cropped, cv2.COLOR_RGB2BGR))
 
+        finally:
+            if (runner):
+                runner.stop()
 
 if __name__ == "__main__":
-    main()
+   main(sys.argv[1:])
