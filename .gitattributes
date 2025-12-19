@@ -1,0 +1,9 @@
+# Shell scripts must use LF
+*.sh text eol=lf
+
+# Optional: common configs
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.env text eol=lf
+
