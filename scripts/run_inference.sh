@@ -2,19 +2,24 @@
 set -e
 
 MODEL_PATH="../models/model.eim"
-TEST_INPUT="../data/local-inference"
-CLASSIFICATION_INFERENCR_PATH=../inference/classification.py
-DETECTION_INFERENCE_PATH=../inference/detection.py
-PROJECT_MODE="classification"
-
-export EI_MODEL_PATH="$MODEL_PATH"
+TEST_INPUT="data/local-inference"
+INFERENCE_PATH="inference/inference.py"
 
 
-if [ "$PROJECT_MODE" = "classification" ]; then
-    echo "Starting Local classification..."
-    chmod +x "../inference/classification.py"
-    python3 ../inference/classification.py "$TEST_INPUT"
-else
-    echo "Not a classification project"
-    exit 1
-fi
+echo "Starting local inference..."
+
+# basic sanity checks
+[ -f "$MODEL_PATH" ] || { echo "Model file not found: $MODEL_PATH"; exit 1; }
+[ -f "$INFERENCE_PATH" ] || { echo "Inference script not found: $INFERENCE_PATH"; exit 1; }
+[ -d "$TEST_INPUT" ] || { echo "Test input directory not found: $TEST_INPUT"; exit 1; }
+
+chmod +x "$INFERENCE_PATH" 
+chmod +x "$MODEL_PATH"
+
+for photo in "$TEST_INPUT"/*; do 
+	if [ -f "$photo" ]; then 
+		echo "$photo"
+		echo "photo dir: $photo"
+		python3 "$INFERENCE_PATH" "$MODEL_PATH" "$photo"
+	fi
+done

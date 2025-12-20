@@ -1,61 +1,72 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e
 
-result_file="../models/model.eim"
-API_KEY="ei_ee6c2e325072c5ed461897525602361efd71bd6ac7b223a86dbd8a145d540d9f"
-PROJECT_ID="835331"
-User_System=""
+RESULT_FILE="models/model.eim"
+PROJECT_ID="${EI_PROJECT_ID}"
+API_KEY="${EI_API_KEY}"
+MIN_SIZE=100   # bytes
 
-echo "Select your framwork"
+echo "Your system framework (uname -a):"
+uname -a
+echo
+
+echo "Select your framework:"
 echo "1) Linux (AARCH64)"
 echo "2) Linux (ARMv7)"
-echo "3) Linux (x86)"
+echo "3) Linux (x86_64)"
 
 read -r -p "Enter choice [1/2/3]: " choice
 
-echo "$choice"
-
 case "$choice" in
-    1)
-        User_System="runner-linux-aarch64"
-        ;;
-    2)
-        User_System="runner-linux-armv7"
-        ;;
-    3)
-        User_System="runner-linux-x86_64"
-        ;;
+    1) USER_SYSTEM="runner-linux-aarch64" ;;
+    2) USER_SYSTEM="runner-linux-armv7" ;;
+    3) USER_SYSTEM="runner-linux-x86_64" ;;
     *)
         echo "Invalid choice"
         exit 1
         ;;
 esac
 
+echo
+echo "Start downloading model..."
+echo "Project ID : $PROJECT_ID"
+echo "Target     : $USER_SYSTEM"
+echo
 
-echo "開始下載模型 (Project_id: $PROJECT_ID)..."
-echo "適用架構: $User_System"
+echo "Preparing models directory..."
 
-#從api取得模型
-http_code=$(curl -L --progress-bar \
-    -X GET "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/deployment/download?type=${User_System}" \
-    -H "Accept: application/zip" \
-    -H "x-api-key: $API_KEY" \
-    -o $result_file \
-    -w %{http_code})
-
-echo "$http_code"
-
-echo "驗證結果..."
-if [ $http_code -eq 200 ];then #確認http狀態碼
-    filesize=$(wc -c < $result_file)
-    if [ $filesize -gt 1000 ];then #確認大小
-        echo "下載成功！"
-        chmod +x $result_file
-        echo "已賦予執行權限: chmod +x $result_file"
-        echo "現在你可以執行: ./$result_file"
-    else
-        echo "檔案過小，可能是錯誤訊息或 Build 尚未準備好。"
-        cat $result_file
-    fi
-else 
-    echo "$http_code"
+if [[ -d "models" ]]; then
+    echo "Clearing existing models:"
+    ls -lh models
+    rm -f models/*
+else
+    mkdir -p models
 fi
+
+echo "Models directory ready."
+echo
+
+
+curl -L --silent --fail \
+    "https://studio.edgeimpulse.com/v1/api/${PROJECT_ID}/deployment/download?type=${USER_SYSTEM}" \
+    -H "Accept: application/zip" \
+    -H "x-api-key: ${API_KEY}" \
+    -o "$RESULT_FILE"
+
+echo "Verifying model file..."
+
+if [ -f "$RESULT_FILE" ]; then
+    filesize=$(wc -c < "$RESULT_FILE")
+    if [ "$filesize" -ge "$MIN_SIZE" ]; then
+        echo "Model downloaded successfully: ${filesize} bytes"
+        echo "Location: $RESULT_FILE"
+    else
+        echo "Model file too small (${filesize} bytes)."
+        echo "Likely build not ready or API returned an error."
+        exit 1
+    fi
+else
+    echo "model.eim not found."
+    exit 1
+fi
+
