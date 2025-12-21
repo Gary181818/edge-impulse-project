@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-MODEL_PATH="../models/model.eim"
+MODEL_PATH="models/model.eim"
 TEST_INPUT="data/local-inference"
 INFERENCE_PATH="inference/inference.py"
 
