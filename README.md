@@ -95,14 +95,31 @@ This file is **automatically created** when you initialize the project. You do n
 Prepare your dataset using the following structure:
 
 ```text
-data/
- ├─ training/
- │   ├─ label_1/
- │   │   ├─ image1.jpg
- │   │   └─ image2.jpg
- │   └─ label_2/
- │       ├─ image3.jpg
- │       └─ image4.jpg
+├── config
+│   ├── config.env.example
+│   └── project.conf
+├── data
+│   ├── edge-impulse-training-data
+│   ├── local-inference
+│   └── sample-data
+├── docs
+│   ├── REPORT.md
+│   ├── SETUP.md
+│   └── USAGE.md
+├── inference
+│   └── inference.py
+├── logs
+├── main.sh
+├── models
+├── README.md
+├── results
+└── scripts
+    ├── download_model.sh
+    ├── init_project.sh
+    ├── pre_do.sh
+    ├── run_inference.sh
+    ├── train_model.sh
+    └── upload_data.sh
 ```
 
 - Folder names are used as labels
