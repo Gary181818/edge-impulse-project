@@ -34,7 +34,7 @@ def main(argv):
     model = args[0]
 
     dir_path = os.path.dirname(os.path.realpath(__file__))
-    modelfile = os.path.join(dir_path, model)
+    modelfile = os.path.join(dir_path, '..', 'models', 'model.eim')
 
     print('MODEL: ' + modelfile)
 
