@@ -98,6 +98,7 @@ step_run_inference () {
 run_full_pipeline () {
     step_check_dependencies
     load_env
+    edge-impulse-uploader --clean || true
 
     confirm_step \
         "Initialize project" \
