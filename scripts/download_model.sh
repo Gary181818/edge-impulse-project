@@ -14,7 +14,6 @@ echo "Select your framework:"
 echo "1) Linux (AARCH64)"
 echo "2) Linux (ARMv7)"
 echo "3) Linux (x86_64)"
-echo "4) 
 
 read -r -p "Enter choice [1/2/3]: " choice
 
