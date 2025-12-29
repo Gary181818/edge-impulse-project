@@ -95,23 +95,32 @@ This file is **automatically created** when you initialize the project. You do n
 Prepare your dataset using the following structure:
 
 ```text
+├── README.md
 ├── config
-│   ├── config.env.example
-│   └── project.conf
+│   ├── config.env.example
+│   └── project.conf
 ├── data
-│   ├── edge-impulse-training-data
-│   ├── local-inference
-│   └── sample-data
+│   ├── edge-impulse-training-data
+│   │   ├── Audi
+│   │   │   ├── 1.jpg
+│   │   │   ├── 2.jpg
+│   │   │   └── 3.jpg
+│   │   └── Toyota
+│   │       ├── 1.jpg
+│   │       ├── 2.jpg
+│   │       └── 3.jpg
+│   └── local-inference
+│       ├── 1.jpg
+│       └── 2.jpg
 ├── docs
-│   ├── REPORT.md
-│   ├── SETUP.md
-│   └── USAGE.md
+│   ├── REPORT.md
+│   ├── SETUP.md
+│   └── USAGE.md
 ├── inference
-│   └── inference.py
+│   └── inference.py
 ├── logs
 ├── main.sh
 ├── models
-├── README.md
 ├── results
 └── scripts
     ├── download_model.sh
